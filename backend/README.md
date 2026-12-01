@@ -71,3 +71,67 @@ pytest -q
 - Run behind HTTPS/WSS and never deploy with the default secret.
 - SQLite is fine for one server instance. Use PostgreSQL plus Redis when scaling to multiple instances.
 - WebRTC needs STUN and usually TURN in production. The WebSocket endpoint only relays signalling data; browser-to-browser media uses WebRTC.
+
+## Project Structure
+
+backend/
+│
+├── main.py
+├── config.py
+├── models.py
+├── container.py
+├── ports.py
+├── errors.py
+│
+├── api/
+│   ├── dependencies.py
+│   ├── router.py
+│   └── routes/
+│       ├── auth.py
+│       ├── users.py
+│       ├── connections.py
+│       ├── direct_messages.py
+│       ├── groups.py
+│       ├── group_members.py
+│       ├── media.py
+│       ├── websocket.py
+│       └── health.py
+│
+├── services/
+│   ├── auth.py
+│   ├── users.py
+│   ├── connections.py
+│   ├── direct_messages.py
+│   ├── groups.py
+│   ├── group_members.py
+│   ├── media.py
+│   ├── realtime.py
+│   └── policies.py
+│
+├── repositories/
+│   ├── users.py
+│   ├── connections.py
+│   ├── messages.py
+│   ├── groups.py
+│   └── media.py
+│
+├── persistence/
+│   ├── connection.py
+│   ├── migrations.py
+│   ├── schema.sql
+│   └── unit_of_work.py
+│
+├── infrastructure/
+│   ├── security.py
+│   ├── storage.py
+│   └── websocket_manager.py
+│
+├── utils/
+│   ├── auth.py
+│   └── datetime.py
+│
+├── tests/
+│   └── test_backend.py
+│
+├── requirements.txt
+└── README.md

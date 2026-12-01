@@ -1,3 +1,5 @@
+# app.infrastructure.websocket_manager.py
+
 import asyncio
 from collections import defaultdict
 from fastapi import WebSocket
@@ -45,6 +47,3 @@ class ConnectionManager:
 
     def is_online(self, user_id: int) -> bool:
         return bool(self._connections.get(user_id))
-
-
-manager = ConnectionManager()
