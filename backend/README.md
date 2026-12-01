@@ -1,4 +1,4 @@
-# WeShuō Backend
+# C0NNECT Backend
 
 FastAPI backend adapted from COONECTED Networked Chat Application. It supports signed-token authentication, direct and group messages, persistent SQLite history, media uploads, WebSocket delivery/presence, and WebRTC call signalling.
 
@@ -27,10 +27,10 @@ Then install and start:
 
 ```bash
 pip install -r requirements.txt
-python -c "import secrets; print(secrets.token_urlsafe(48))"
+python -c "import secrets; print(secrets.token_urlsafe(64))"
 ```
 
-Put the generated value in `WESHUŌ_SECRET_KEY`, then run:
+Put the generated value in `C0NNECT_SECRET_KEY`, then run:
 
 ```bash
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

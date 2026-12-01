@@ -1,7 +1,7 @@
 [project]
-name = "WeShuō"
+name = "C0NNECT"
 version = "1.0.0"
-description = "FastAPI backend for the WeShuō chat web application"
+description = "FastAPI backend for the C0NNECT chat web application"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
