@@ -38,25 +38,87 @@ export default function ChatSidebar({ token, currentUser, socketOnline, onLogout
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            W<span>3</span>
+            💬<span>•••</span>
           </button>
-          <div><strong>W3SHUŌ</strong><small><i className={socketOnline ? 'online' : ''} />{socketOnline ? 'Connected' : 'Reconnecting…'}</small></div>
-          <button className="icon-button" onClick={onLogout} title="Log out"><LogOut size={18} /></button>
+
+          <div>
+            <strong>C0NNECT</strong>
+            <small>
+              <i className={socketOnline ? 'online' : ''} />
+              {socketOnline ? 'Connected' : 'Reconnecting…'}
+            </small>
+          </div>
+
+          <button 
+            className="icon-button" 
+            onClick={onLogout} 
+            title="Log out"
+          >
+            <LogOut size={18} />
+          </button>
         </header>
-        <div className="search-box"><Search size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by username" /></div>
+
+        <div className="search-box">
+          <Search size={17} />
+          <input 
+            value={search} 
+            onChange={event => setSearch(event.target.value)} 
+            placeholder="Search by username" 
+          />
+        </div>
+
         <div className="sidebar-scroll">
           {!search.trim() && connectionRequests.length > 0 && <>
-            <div className="section-title"><span>CONNECT REQUESTS</span><span>{connectionRequests.length}</span></div>
+            <div className="section-title">
+              <span>CONNECT REQUESTS</span>
+              <span>{connectionRequests.length}</span>
+            </div>
+
             <div className="request-list">
               {connectionRequests.map(user => <div className="request-row" key={user.id}>
-                <span className="avatar"><GroupPicture token={token} mediaId={user.profile_media_id ?? null} fallback={avatar(user.username)} /></span>
-                <span className="chat-label"><strong>{user.username}</strong><small>Wants to connect</small></span>
-                <button type="button" className="request-action accept" disabled={Boolean(connectionBusy)} onClick={() => respondToConnectRequest(user, 'accept')} aria-label={`Accept ${user.username}'s connect request`} title="Accept"><UserCheck size={16} /></button>
-                <button type="button" className="request-action reject" disabled={Boolean(connectionBusy)} onClick={() => respondToConnectRequest(user, 'reject')} aria-label={`Decline ${user.username}'s connect request`} title="Decline"><UserX size={16} /></button>
+                <span className="avatar">
+                  <GroupPicture 
+                    token={token} 
+                    mediaId={user.profile_media_id ?? null} 
+                    fallback={avatar(user.username)} 
+                  />
+                </span>
+
+                <span className="chat-label">
+                  <strong>{user.username}</strong>
+                  <small>Wants to connect</small>
+                </span>
+
+                <button 
+                  type="button" 
+                  className="request-action accept" 
+                  disabled={Boolean(connectionBusy)} 
+                  onClick={() => respondToConnectRequest(user, 'accept')} 
+                  aria-label={`Accept ${user.username}'s connect request`} 
+                  title="Accept"
+                >
+                  <UserCheck size={16} />
+                </button>
+
+                <button 
+                  type="button" 
+                  className="request-action reject" 
+                  disabled={Boolean(connectionBusy)} 
+                  onClick={() => respondToConnectRequest(user, 'reject')} 
+                  aria-label={`Decline ${user.username}'s connect request`} 
+                  title="Decline"
+                >
+                  <UserX size={16} />
+                </button>
               </div>)}
             </div>
           </>}
-          <div className="section-title"><span>{search.trim() ? 'SEARCH RESULTS' : 'MESSAGES'}</span><span>{search.trim() ? searchResults.length : conversations.length}</span></div>
+
+          <div className="section-title">
+            <span>{search.trim() ? 'SEARCH RESULTS' : 'MESSAGES'}</span>
+            <span>{search.trim() ? searchResults.length : conversations.length}</span>
+          </div>
+
           <div className="chat-list">
             {(search.trim() ? searchResults : conversations).map(user => {
               const target: ChatTarget = { kind: 'direct', id: user.id, name: user.username, online: user.online, lastSeen: user.last_seen, profileMediaId: user.profile_media_id }
