@@ -38,7 +38,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
               </g>
             </svg>
             <h1 className="welcome-logo" aria-hidden="true">
-              <span className="logo-letters">W 3 S H U</span><span className="logo-final-o"><span className="logo-o-glyph">Ō</span><b>说</b></span>
+              <span className="logo-letters">C 0 N N E C </span><span className="logo-final-o"><span className="logo-o-glyph">T</span><b>说</b></span>
             </h1>
           </div>
           <div className="welcome-divider" />
