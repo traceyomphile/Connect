@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
 
 from ...errors import AppError
-from ...services.realtime import CALL_EVENTS, RealtimeService
+from ...services.realtime import RealtimeService
+from ...services.calls import CALL_EVENTS
 from ...services.auth import AuthService
 from ...infrastructure.websocket_manager import ConnectionManager
 from ..dependencies import get_auth_service, get_realtime_service, get_connection_manager
@@ -41,12 +42,15 @@ async def websocket_endpoint(
                 await websocket.send_json({"type": "pong"})
             elif isinstance(event_type, str) and event_type in CALL_EVENTS:
                 try:
-                    recipient_id = await run_in_threadpool(
-                        realtime.resolve_call_target, user_id, str(event.get("target"))
-                    )
-                    await realtime.relay_call(recipient_id, username, event)
+                    await realtime.handle_call(user, event)
                 except AppError as error:
-                    await websocket.send_json({"type": "error", "detail": error.detail})
+                    data = event.get("data")
+                    call_id = data.get("call_id") if isinstance(data, dict) else None
+                    if isinstance(call_id, str):
+                        await websocket.send_json({"type": "call_error", "detail": error.detail,
+                                                   "data": {"call_id": call_id}})
+                    else:
+                        await websocket.send_json({"type": "error", "detail": error.detail})
             else:
                 await websocket.send_json({"type": "error", "detail": "Unknown event type"})
     except WebSocketDisconnect:
@@ -54,4 +58,5 @@ async def websocket_endpoint(
     finally:
         await manager.disconnect(user_id, websocket)
         if not manager.is_online(user_id):
+            await realtime.disconnect_calls(user_id)
             await run_in_threadpool(realtime.touch_last_seen, user_id)

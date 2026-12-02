@@ -16,6 +16,14 @@ def message_dict(row: dict) -> dict:
         "is_system": bool(row["is_system"]),
         "created_at": row["created_at"],
         "delivery_status": status,
+        "call": {
+            "id": row["call_id"],
+            "kind": row["call_kind"],
+            "status": row["call_status"],
+            "started_at": row["call_started_at"],
+            "duration_seconds": row["call_duration_seconds"],
+            "reason": row["call_reason"],
+        } if row.get("call_id") else None,
     }
 
 
@@ -46,7 +54,4 @@ def require_direct_connection(uow: UnitOfWork, first_id: int, second_id: int) ->
     user_one_id, user_two_id = connection_pair(first_id, second_id)
     connected = uow.connections.accepted(user_one_id, user_two_id)
     if connected is None:
-        raise AppError(
-            status_code=403, 
-            detail='A connect request must be accepted before you can communicate with this user'
-        )
+        raise AppError(status_code=403, detail='A connect request must be accepted before you can communicate with this user')

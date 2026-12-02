@@ -7,7 +7,8 @@ from ..ports import WriteResult
 MESSAGE_SELECT = """
 SELECT m.id, sender.username AS sender, recipient.username AS recipient,
        m.group_id, m.content, m.media_id, m.is_system, m.created_at,
-       m.delivered_at, m.seen_at
+       m.delivered_at, m.seen_at, m.call_id, m.call_kind, m.call_status,
+       m.call_started_at, m.call_duration_seconds, m.call_reason
 FROM messages m
 JOIN users sender ON sender.id=m.sender_id
 LEFT JOIN users recipient ON recipient.id=m.recipient_id"""
@@ -26,6 +27,23 @@ class MessagesRepository:
     ) -> WriteResult:
         cursor = self._connection.execute('INSERT INTO messages(sender_id,recipient_id,content,media_id,created_at) VALUES(?,?,?,?,?)', (sender_id, recipient_id, content, media_id, created_at,))
         return WriteResult(cursor.lastrowid, cursor.rowcount)
+
+    def insert_call(self, caller_id: int, callee_id: int, call_id: str,
+                    kind: str, status: str, started_at: str, ended_at: str,
+                    duration: int, reason: str) -> dict:
+        self._connection.execute(
+            """INSERT INTO messages(sender_id, recipient_id, content, created_at,
+                   call_id, call_kind, call_status, call_started_at, call_duration_seconds, call_reason)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(call_id) DO NOTHING""",
+            (caller_id, callee_id, f"{kind.capitalize()} call", ended_at,
+             call_id, kind, status, started_at, duration, reason),
+        )
+        row = self._connection.execute(MESSAGE_SELECT + " WHERE m.call_id=?", (call_id,)).fetchone()
+        return dict(row)
+
+    def call_exists(self, call_id: str) -> bool:
+        return self._connection.execute("SELECT 1 FROM messages WHERE call_id=?", (call_id,)).fetchone() is not None
 
     def insert_group(
         self,
@@ -73,7 +91,9 @@ class MessagesRepository:
 
     def conversations(self, user_id: int) -> list[dict]:
         cursor = self._connection.execute("""SELECT u.id, u.username, u.profile_media_id, u.last_seen,
-                      'connected' AS connection_status, MAX(m.id) AS latest_message_id
+                      'connected' AS connection_status, MAX(m.id) AS latest_message_id,
+                      SUM(CASE WHEN m.sender_id=u.id AND m.seen_at IS NULL
+                               AND m.call_status='missed' THEN 1 ELSE 0 END) AS unread_missed_calls
                FROM users u
                JOIN connections c ON c.status='accepted' AND (
                  (c.user_one_id=? AND c.user_two_id=u.id) OR

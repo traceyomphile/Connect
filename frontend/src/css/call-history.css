@@ -1,0 +1,34 @@
+/* Import after chat.css. No changes to voice-note styles. */
+.call-history {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  width: min(235px, 58vw);
+  max-width: 100%;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: inherit;
+}
+.call-history-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(160, 184, 230, 0.15);
+  color: #c0d3ff;
+}
+.mine .call-history-icon { background: rgba(255, 255, 255, 0.16); }
+.call-history.missed .call-history-icon { color: #ff999f; }
+.call-history-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.22rem;
+}
+.call-history-details strong { font-size: 0.82rem; overflow-wrap: anywhere; }
+.call-history-details span,
+.call-history-details small { font-size: 0.7rem; color: #a7bad5; }
+.mine .call-history-details span,
+.mine .call-history-details small { color: #d0dcff; }

@@ -15,8 +15,8 @@ export default function ConversationHeader({ token, selected, setShowMobileSideb
             <span className="header-spacer" />
             {selected.kind === 'group' && <button className="icon-button" onClick={() => setManageGroup(selected)} aria-label="Open group menu" title="Group menu"><MoreVertical size={20} /></button>}
             {selected.kind === 'direct' && <>
-              <button className="icon-button" disabled={!selected.online} onClick={() => startCall(selected.name, 'audio')} aria-label="Audio call" title={selected.online ? 'Audio call' : 'User is offline'}><Phone size={19} /></button>
-              <button className="icon-button" disabled={!selected.online} onClick={() => startCall(selected.name, 'video')} aria-label="Video call" title={selected.online ? 'Video call' : 'User is offline'}><Video size={20} /></button>
+              <button className="icon-button" onClick={() => startCall(selected.name, 'audio')} aria-label="Audio call" title="Audio call"><Phone size={19} /></button>
+              <button className="icon-button" onClick={() => startCall(selected.name, 'video')} aria-label="Video call" title="Video call"><Video size={20} /></button>
             </>}
           </header>
   )

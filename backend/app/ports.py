@@ -33,6 +33,10 @@ class ConnectionsStore(Protocol):
 
 
 class MessagesStore(Protocol):
+    def insert_call(self, caller_id: int, callee_id: int, call_id: str,
+                    kind: str, status: str, started_at: str, ended_at: str,
+                    duration: int, reason: str) -> dict: ...
+    def call_exists(self, call_id: str) -> bool: ...
     def insert_direct(
         self,
         sender_id: int,

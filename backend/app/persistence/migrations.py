@@ -68,11 +68,28 @@ def backfill_accepted_connections(connection: sqlite3.Connection) -> None:
     )
 
 
+def add_call_history_columns(connection: sqlite3.Connection) -> None:
+    columns = {
+        "call_id": "TEXT",
+        "call_kind": "TEXT",
+        "call_status": "TEXT",
+        "call_started_at": "TEXT",
+        "call_duration_seconds": "INTEGER",
+        "call_reason": "TEXT",
+    }
+    existing = {row["name"] for row in connection.execute("PRAGMA table_info(messages)")}
+    for name, declaration in columns.items():
+        if name not in existing:
+            connection.execute(f"ALTER TABLE messages ADD COLUMN {name} {declaration}")
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_call_id ON messages(call_id)")
+
+
 # Append new migrations; do not rename or reorder already deployed migrations.
 MIGRATIONS: tuple[tuple[str, Migration], ...] = (
     ("001_add_missing_columns", add_missing_columns),
     ("002_assign_creator_admin_roles", assign_creator_admin_roles),
     ("003_backfill_accepted_connections", backfill_accepted_connections),
+    ("004_call_history", add_call_history_columns),
 )
 
 

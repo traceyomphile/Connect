@@ -15,6 +15,7 @@ from .services.groups import GroupService
 from .services.group_members import GroupMembershipService
 from .services.media import MediaService
 from .services.realtime import RealtimeService
+from .services.calls import CallService
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,6 @@ def build_services() -> Services:
         groups=GroupService(transaction, manager),
         group_members=GroupMembershipService(transaction, manager, manager),
         media=MediaService(transaction, storage, settings.max_upload_bytes),
-        realtime=RealtimeService(transaction, manager),
+        realtime=RealtimeService(transaction, manager, CallService(transaction, manager, manager)),
         manager=manager,
     )

@@ -4,12 +4,13 @@ import type { useConversation } from '../hooks/useConversation'
 import type { GroupTarget } from '../utils/chat'
 
 type Contacts = Pick<ReturnType<typeof useContacts>, 'groupCandidates' | 'loadContacts' | 'setSearchResults' | 'setGroups'>
-type Conversation = Pick<ReturnType<typeof useConversation>, 'receiveReceipt' | 'receiveMessage' | 'removeGroup' | 'setSelected' | 'setManageGroup'>
+type Conversation = Pick<ReturnType<typeof useConversation>, 'receiveReceipt' | 'receiveMessage' | 'removeGroup' | 'setSelected' | 'setManageGroup' | 'refreshDirectHistory'>
 
 export function createChatEventHandler(contacts: Contacts, conversation: Conversation, notify: (text: string) => void, onSignal: (event: SocketEvent) => void) {
   return (event: SocketEvent) => {
-    if (event.type.startsWith('call_') || event.type === 'ice_candidate') { onSignal(event); return }
+    if (event.type.startsWith('call_') || event.type === 'ice_candidate' || event.type === 'socket_disconnected') { onSignal(event); return }
     switch (event.type) {
+      case 'connected': void contacts.loadContacts(); void conversation.refreshDirectHistory(); return
       case 'message_receipt': conversation.receiveReceipt(event.data as MessageReceipt); return
       case 'message': conversation.receiveMessage(event.data as Message, contacts.groupCandidates); void contacts.loadContacts(); return
       case 'error': notify(event.detail ?? 'The requested action could not be completed.'); return

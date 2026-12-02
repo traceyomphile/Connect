@@ -8,7 +8,14 @@ export function useSocket(token: string, onEvent: (event: SocketEvent) => void) 
   const handler = useRef(onEvent)
   useEffect(() => { handler.current = onEvent }, [onEvent])
   const send = useCallback((event: object) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) socketRef.current.send(JSON.stringify(event))
+    const socket = socketRef.current
+    if (socket?.readyState !== WebSocket.OPEN) return false
+    try {
+      socket.send(JSON.stringify(event))
+      return true
+    } catch {
+      return false
+    }
   }, [])
   useEffect(() => {
     let disposed = false
@@ -24,6 +31,7 @@ export function useSocket(token: string, onEvent: (event: SocketEvent) => void) 
       active.onclose = () => {
         if (disposed) return
         setOnline(false)
+        handler.current({ type: 'socket_disconnected' })
         timer = window.setTimeout(connect, 2000)
       }
       active.onmessage = raw => {

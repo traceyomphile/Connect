@@ -10,6 +10,7 @@ export interface AuthUser {
 
 export interface User extends AuthUser {
   online: boolean
+  unread_missed_calls?: number
   connection_status?: 'none' | 'pending_incoming' | 'pending_outgoing' | 'connected'
 }
 
@@ -36,6 +37,15 @@ export interface GroupMember extends User {
   left_at: string | null
 }
 
+export interface CallRecord {
+  id: string
+  kind: CallKind
+  status: 'completed' | 'missed' | 'declined'
+  started_at: string
+  duration_seconds: number
+  reason: 'offline' | 'busy' | 'no_answer' | 'declined' | 'cancelled' | 'ended' | 'disconnected' | 'connection_failed'
+}
+
 export interface Message {
   id: number
   sender: string
@@ -46,6 +56,7 @@ export interface Message {
   is_system: boolean
   created_at: string
   delivery_status: 'sent' | 'delivered' | 'seen'
+  call?: CallRecord | null
 }
 
 export interface MessageReceipt {

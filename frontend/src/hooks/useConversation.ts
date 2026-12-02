@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { messagesApi } from '../api/messages'
 import { errorMessage } from '../utils/errors'
 import { belongsToChat, chatKey, mergeMessages, applyReceipt, type GroupTarget } from '../utils/chat'
 import type { ChatTarget, Message, MessageReceipt, User } from '../types'
 
-export function useConversation(token: string, username: string, notify: (text: string) => void) {
+export function useConversation(token: string, username: string, notify: (text: string) => void, refreshContacts: () => Promise<void>) {
   const [selected, setSelected] = useState<ChatTarget | null>(null)
   const selectedRef = useRef<ChatTarget | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
@@ -14,14 +14,17 @@ export function useConversation(token: string, username: string, notify: (text: 
   const [manageGroup, setManageGroup] = useState<GroupTarget | null>(null)
   useEffect(() => { selectedRef.current = selected }, [selected])
   useEffect(() => () => { historyVersion.current += 1 }, [token])
+  const markSeen = useCallback((name: string) => {
+    void messagesApi.markDirectSeen(token, name).then(() => refreshContacts()).catch(() => {})
+  }, [token, refreshContacts])
   useEffect(() => {
     const markVisible = () => {
       const chat = selectedRef.current
-      if (document.visibilityState === 'visible' && chat?.kind === 'direct') void messagesApi.markDirectSeen(token, chat.name).catch(() => {})
+      if (document.visibilityState === 'visible' && chat?.kind === 'direct') markSeen(chat.name)
     }
     document.addEventListener('visibilitychange', markVisible)
     return () => document.removeEventListener('visibilitychange', markVisible)
-  }, [token])
+  }, [markSeen])
 
   async function selectChat(chat: ChatTarget) {
     const version = ++historyVersion.current
@@ -34,9 +37,23 @@ export function useConversation(token: string, username: string, notify: (text: 
       const history = chat.kind === 'direct' ? await messagesApi.directHistory(token, chat.name) : await messagesApi.groupHistory(token, chat.id)
       if (version !== historyVersion.current) return
       setMessages(previous => mergeMessages(previous, history))
-      if (chat.kind === 'direct' && document.visibilityState === 'visible') void messagesApi.markDirectSeen(token, chat.name).catch(() => {})
+      if (chat.kind === 'direct' && document.visibilityState === 'visible') markSeen(chat.name)
     } catch (error) { if (version === historyVersion.current) notify(errorMessage(error)) }
     finally { if (version === historyVersion.current) setLoadingChat(false) }
+  }
+
+  async function refreshDirectHistory() {
+    const chat = selectedRef.current
+    if (chat?.kind !== 'direct') return
+    const version = historyVersion.current
+    try {
+      const history = await messagesApi.directHistory(token, chat.name)
+      if (version !== historyVersion.current) return
+      setMessages(previous => mergeMessages(previous, history))
+      if (document.visibilityState === 'visible') markSeen(chat.name)
+    } catch (error) {
+      if (version === historyVersion.current) notify(errorMessage(error))
+    }
   }
 
   function appendMessage(message: Message) {
@@ -48,8 +65,8 @@ export function useConversation(token: string, username: string, notify: (text: 
     const active = selectedRef.current
     if (active && belongsToChat(message, active)) {
       appendMessage(message)
-      if (document.visibilityState === 'visible' && active.kind === 'direct' && message.sender === active.name) void messagesApi.markDirectSeen(token, active.name).catch(() => {})
-    } else if (message.sender !== username) {
+      if (document.visibilityState === 'visible' && active.kind === 'direct' && message.sender === active.name) markSeen(active.name)
+    } else if (message.sender !== username && message.call?.status !== 'missed') {
       const sender = users.find(item => item.username === message.sender)
       const key = message.group_id !== null ? `group:${message.group_id}` : `direct:${sender?.id ?? message.sender}`
       setUnread(previous => ({ ...previous, [key]: (previous[key] ?? 0) + 1 }))
@@ -70,5 +87,5 @@ export function useConversation(token: string, username: string, notify: (text: 
       setLoadingChat(false)
     }
   }
-  return { selected, setSelected, selectedRef, messages, loadingChat, unread, manageGroup, setManageGroup, selectChat, appendMessage, receiveMessage, receiveReceipt, removeGroup }
+  return { selected, setSelected, selectedRef, messages, loadingChat, unread, manageGroup, setManageGroup, selectChat, refreshDirectHistory, appendMessage, receiveMessage, receiveReceipt, removeGroup }
 }

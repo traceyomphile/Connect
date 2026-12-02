@@ -28,31 +28,17 @@ export default function ChatApp({ token, currentUser, onLogout, onSessionUpdated
   const [showAccountSettings, setShowAccountSettings] = useState(false)
   useEffect(() => { if (toast) { const id = window.setTimeout(() => setToast(''), 3500); return () => clearTimeout(id) } }, [toast])
   const contacts = useContacts(token, setToast)
-  const conversation = useConversation(token, currentUser.username, setToast)
+  const conversation = useConversation(token, currentUser.username, setToast, contacts.loadContacts)
   const { selected, setSelected, manageGroup, setManageGroup } = conversation
   const { groups, setGroups, groupCandidates, loadContacts } = contacts
   const composer = useComposer(token, selected, conversation.selectedRef, conversation.appendMessage, loadContacts, setToast)
-
-
-const eventHandler = useRef<(event: SocketEvent) => void>(
-  () => {}
-)
-
-const socket = useSocket(token, event => {
-  eventHandler.current(event)
-})
-
-const calls = useWebRTC(socket.send, setToast)
-
-useEffect(() => {
-  eventHandler.current = createChatEventHandler(
-    contacts,
-    conversation,
-    setToast,
-    calls.handleSignal
-  )
-}, [contacts, conversation, calls.handleSignal])
-
+  // Keep event-handler construction out of render (React Compiler ref rule).
+  const eventHandler = useRef<(event: SocketEvent) => void>(() => {})
+  const socket = useSocket(token, event => { eventHandler.current(event) })
+  const calls = useWebRTC(socket.send, setToast)
+  useEffect(() => {
+    eventHandler.current = createChatEventHandler(contacts, conversation, setToast, calls.handleSignal)
+  }, [contacts, conversation, calls.handleSignal])
   useEffect(() => {
     setSelected(current => {
       if (current?.kind === 'group') { const latest = groups.find(group => group.id === current.id); return latest ? groupTarget(latest) : current }

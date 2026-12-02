@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { connectionsApi } from '../api/connections'
 import { groupsApi } from '../api/groups'
 import { usersApi } from '../api/users'
@@ -14,7 +14,9 @@ export function useContacts(token: string, setToast: (text: string) => void) {
   const [groups, setGroups] = useState<Group[]>([])
   const [search, setSearch] = useState('')
   const [connectionBusy, setConnectionBusy] = useState('')
+  const contactsVersion = useRef(0)
   const loadContacts = useCallback(async () => {
+    const version = ++contactsVersion.current
     try {
       const [people, rooms, candidates, requests] = await Promise.all([
         connectionsApi.conversations(token),
@@ -22,17 +24,19 @@ export function useContacts(token: string, setToast: (text: string) => void) {
         usersApi.users(token),
         connectionsApi.connectionRequests(token),
       ])
+      if (version !== contactsVersion.current) return
       setConversations(people)
       setGroups(rooms)
       setGroupCandidates(candidates)
       setConnectionRequests(requests)
-    } catch (error) { setToast(errorMessage(error)) }
+    } catch (error) { if (version === contactsVersion.current) setToast(errorMessage(error)) }
   }, [token, setToast])
 
   useEffect(() => {
     const timeout = window.setTimeout(() => { void loadContacts() }, 0)
     const interval = window.setInterval(loadContacts, 30_000)
     return () => {
+      ++contactsVersion.current
       window.clearTimeout(timeout)
       window.clearInterval(interval)
     }

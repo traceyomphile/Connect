@@ -9,6 +9,7 @@ import { avatar, VOICE_NOTE_CONTENT } from '../utils/chat'
 import { displayTime, calendarDay, displayMessageDate } from '../utils/datetime'
 
 import VoiceNotePlayer from './VoiceNotePlayer'
+import CallHistoryCard from './CallHistoryCard'
 import MessageTicks from './MessageTicks'
 import { downloadAttachment } from '../services/mediaService'
 
@@ -43,7 +44,9 @@ export default function MessageList({ token, currentUser, selected, messages, lo
                   : <article className={`message-row ${mine ? 'mine' : ''}`}>
                     {!mine && selected.kind === 'group' && <span className="message-avatar">{avatar(message.sender)}</span>}
                     <div className="bubble-wrap">{showSender && <small className="sender-name">{message.sender}</small>}<div className="message-bubble">
-                      {message.media_id && message.content === VOICE_NOTE_CONTENT
+                      {message.call
+                        ? <CallHistoryCard call={message.call} mine={mine} timeFormat={currentUser.time_format ?? '12'} />
+                        : message.media_id && message.content === VOICE_NOTE_CONTENT
                         ? <VoiceNotePlayer token={token} mediaId={message.media_id} onError={setToast} />
                         : <>{message.content && <p>{message.content}</p>}{message.media_id && <button className="attachment" onClick={() => downloadAttachment(token, message.media_id!).catch(error => setToast(errorMessage(error)))}><ArrowDownToLine size={18} /><span><strong>Attachment</strong><small>Click to download</small></span></button>}</>}
                       <div className="message-meta">
