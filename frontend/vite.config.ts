@@ -1,7 +1,7 @@
 
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -13,6 +13,12 @@ export default defineConfig(({ mode }) => {
     .map(host => host.trim())
     .filter(Boolean)
 
+  const keyPath = 'certs/key.pem'
+  const certPath = 'certs/cert.pem'
+  const httpsOptions = existsSync(keyPath) && existsSync(certPath)
+    ? { key: readFileSync(keyPath), cert: readFileSync(certPath) }
+    : undefined
+
   return {
     plugins: [react()],
 
@@ -22,10 +28,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       allowedHosts,
 
-      https: {
-        key: readFileSync('certs/key.pem'),
-        cert: readFileSync('certs/cert.pem'),
-      },
+      ...(httpsOptions ? { https: httpsOptions } : {}),
 
       proxy: {
         '/api': {
