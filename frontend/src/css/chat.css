@@ -711,25 +711,248 @@ i.online {
   margin-left: auto;
   color: var(--muted);
 }
+
+
+/* ========================================
+   Custom voice note player
+   ======================================== */
+
 .voice-note {
-  min-width: min(270px, 60vw);
+  --voice-control-bg: rgba(145, 172, 220, 0.13);
+  --voice-control-hover: rgba(145, 172, 220, 0.23);
+  --voice-progress-fill: #a6bdf1;
+  --voice-progress-track: rgba(145, 172, 220, 0.24);
+  --voice-secondary: #9bafcc;
+
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-}
-.voice-note > svg {
-  flex: 0 0 auto;
-  color: #8ea9ff;
-}
-.voice-note audio {
-  width: 240px;
+  gap: 0.75rem;
+
+  width: min(290px, 60vw);
   max-width: 100%;
-  height: 36px;
+  min-width: 0;
+
+  padding: 0.2rem 0;
+
+  color: inherit;
+  background: transparent;
 }
-.voice-note > span {
-  color: var(--muted);
+
+
+/* Outgoing message colours */
+
+.mine .voice-note {
+  --voice-control-bg: rgba(255, 255, 255, 0.13);
+  --voice-control-hover: rgba(255, 255, 255, 0.23);
+  --voice-progress-fill: #dce6ff;
+  --voice-progress-track: rgba(255, 255, 255, 0.25);
+  --voice-secondary: #b3c7ff;
+}
+
+
+/* Hide the native audio element */
+
+.voice-note audio {
+  display: none;
+}
+
+
+/* Play / pause button */
+
+.voice-play-button {
+  display: grid;
+  place-items: center;
+
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  color: inherit;
+  background: var(--voice-control-bg);
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.voice-play-button:hover:not(:disabled) {
+  background: var(--voice-control-hover);
+  transform: scale(1.06);
+}
+
+.voice-play-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.voice-play-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* Progress and timing */
+
+.voice-track {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  gap: 0.45rem;
+}
+
+.voice-progress {
+  appearance: none;
+  -webkit-appearance: none;
+
+  display: block;
+  width: 100%;
+  height: 5px;
+
+  margin: 5px 0;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+
+  background: var(--voice-progress-track);
+  cursor: pointer;
+}
+
+
+/* Chromium and Safari track */
+
+.voice-progress::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 20px;
+  background: transparent;
+}
+
+.voice-progress::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 12px;
+  height: 12px;
+  margin-top: -3.5px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: var(--voice-progress-fill);
+
+  cursor: grab;
+}
+
+
+/* Firefox track */
+
+.voice-progress::-moz-range-track {
+  height: 5px;
+  border-radius: 20px;
+  background: transparent;
+}
+
+.voice-progress::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: var(--voice-progress-fill);
+
+  cursor: grab;
+}
+
+.voice-progress:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* Playback duration */
+
+.voice-time {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 0.5rem;
+
+  color: var(--voice-secondary);
+  font-size: 0.65rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Microphone indicator */
+
+.voice-note-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+
+  color: var(--voice-secondary);
+}
+
+
+/* Loading state */
+
+.voice-note-loading {
+  min-height: 40px;
+  color: var(--voice-secondary);
   font-size: 0.72rem;
 }
+
+.voice-note-spinner {
+  flex-shrink: 0;
+  animation: voice-note-spin 0.9s linear infinite;
+}
+
+@keyframes voice-note-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-note-spinner {
+    animation: none;
+  }
+
+  .voice-play-button {
+    transition: none;
+  }
+}
+
+
+/* Smaller screens */
+
+@media (max-width: 480px) {
+  .voice-note {
+    gap: 0.5rem;
+    width: min(240px, 60vw);
+  }
+
+  .voice-play-button {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .voice-note-icon {
+    display: none;
+  }
+}
+
 @keyframes recording-pulse {
   50% { box-shadow: 0 0 0 9px rgba(230, 79, 100, 0.06); }
 }
