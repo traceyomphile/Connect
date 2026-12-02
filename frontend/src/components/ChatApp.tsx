@@ -36,6 +36,10 @@ export default function ChatApp({ token, currentUser, onLogout, onSessionUpdated
   const eventHandler = useRef<(event: SocketEvent) => void>(() => {})
   const socket = useSocket(token, event => { eventHandler.current(event) })
   const calls = useWebRTC(socket.send, setToast)
+  const callPeer = contacts.conversations.find(
+  user => user.username === calls.call?.peer
+)
+
   useEffect(() => {
     eventHandler.current = createChatEventHandler(contacts, conversation, setToast, calls.handleSignal)
   }, [contacts, conversation, calls.handleSignal])
@@ -98,7 +102,19 @@ export default function ChatApp({ token, currentUser, onLogout, onSessionUpdated
         onAccountDeleted={onLogout}
         onNotice={setToast}
       />}
-      {calls.call && <CallOverlay call={calls.call} localStream={calls.localStream} remoteStream={calls.remoteStream} onAccept={calls.acceptCall} onReject={calls.rejectCall} onEnd={calls.endCall} />}
+      {calls.call && (
+        <CallOverlay
+          token={token}
+          profileMediaId={callPeer?.profile_media_id ?? null}
+          call={calls.call}
+          localStream={calls.localStream}
+          remoteStream={calls.remoteStream}
+          onAccept={calls.acceptCall}
+          onReject={calls.rejectCall}
+          onEnd={calls.endCall}
+        />
+      )}
+      
       {toast && <div className="toast" role="status">{toast}<button onClick={() => setToast('')}><X size={15} /></button></div>}
     </main>
   )

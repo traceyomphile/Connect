@@ -609,20 +609,50 @@
   background: #0a1423;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
+
 .call-avatar {
   width: 132px;
   height: 132px;
+
   display: grid;
   place-items: center;
   position: relative;
+
+  flex-shrink: 0;
+  z-index: 1;
+
   border: 1px solid #506eaf;
   border-radius: 42px;
+
   color: #cfdaed;
-  background: linear-gradient(145deg, #294577, #12223c);
-  font:
-    700 2rem "Space Grotesk",
-    sans-serif;
+  background: linear-gradient(
+    145deg,
+    #294577,
+    #12223c
+  );
+
+  font: 700 2rem "Space Grotesk", sans-serif;
 }
+
+.call-avatar > .group-picture {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: inherit;
+}
+
+.call-avatar > .audio-rings {
+  pointer-events: none;
+}
+
 .audio-rings,
 .audio-rings::before,
 .audio-rings::after {
