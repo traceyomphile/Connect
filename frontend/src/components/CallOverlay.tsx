@@ -31,7 +31,7 @@ export default function CallOverlay({ call, localStream, remoteStream, onAccept,
           <video ref={localVideo} autoPlay playsInline muted className="local-video" />
         </>}
         {call.kind === 'audio' && <div className="call-avatar"><span>{call.peer.slice(0, 2).toUpperCase()}</span><div className="audio-rings" /></div>}
-        <audio ref={remoteAudio} autoPlay />
+        {call.kind === 'audio' && <audio ref={remoteAudio} autoPlay />}
         <div className="call-info"><small>{label}</small><h2>{call.peer}</h2><p>{call.kind === 'video' ? <><Video size={16} /> Video call</> : <><Mic size={16} /> Audio call</>}</p></div>
         <div className="call-actions">
           {call.status === 'incoming' ? <>

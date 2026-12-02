@@ -73,3 +73,86 @@ export default defineConfig([
 ])
 
 ```
+## Project Structure
+
+frontend/
+├── src/
+│   ├── api/
+│   │   ├── auth.ts
+│   │   ├── connections.ts
+│   │   ├── groups.ts
+│   │   ├── http.ts
+│   │   ├── index.ts
+│   │   ├── media.ts
+│   │   ├── messages.ts
+│   │   └── users.ts
+│   │
+│   ├── assets/
+│   │   ├── hero.png
+│   │   ├── react.svg
+│   │   └── vite.svg
+│   │
+│   ├── components/
+│   │   ├── AccountSettingsModal.tsx
+│   │   ├── AuthScreen.tsx
+│   │   ├── CallOverlay.tsx
+│   │   ├── ChatApp.tsx
+│   │   ├── ChatSidebar.tsx
+│   │   ├── ConversationHeader.tsx
+│   │   ├── CreateGroupModal.tsx
+│   │   ├── EmptyChat.tsx
+│   │   ├── GroupPicture.tsx
+│   │   ├── ManageGroupMembersModal.tsx
+│   │   ├── MessageComposer.tsx
+│   │   ├── MessageList.tsx
+│   │   ├── MessageTicks.tsx
+│   │   └── VoiceNotePlayer.tsx
+│   │
+│   ├── css/
+│   │   ├── index.css
+│   │   ├── base.css
+│   │   ├── auth.css
+│   │   ├── chat.css
+│   │   ├── overlays.css
+│   │   ├── responsive.css
+│   │   └── welcome.legacy.css
+│   │
+│   ├── hooks/
+│   │   ├── useAccountSettings.ts
+│   │   ├── useAuthForm.ts
+│   │   ├── useComposer.ts
+│   │   ├── useContacts.ts
+│   │   ├── useConversation.ts
+│   │   ├── useCreateGroup.ts
+│   │   ├── useGroupSettings.ts
+│   │   ├── useMediaSource.ts
+│   │   ├── useSession.ts
+│   │   ├── useSocket.ts
+│   │   ├── useVoiceRecorder.ts
+│   │   └── useWebRTC.ts
+│   │
+│   ├── realtime/
+│   │   ├── chatEvents.ts
+│   │   ├── iceServers.ts
+│   │   └── socket.ts
+│   │
+│   ├── services/
+│   │   ├── mediaService.ts
+│   │   └── messageService.ts
+│   │
+│   ├── utils/
+│   │   ├── chat.ts
+│   │   ├── datetime.ts
+│   │   └── errors.ts
+│   │
+│   ├── App.tsx
+│   ├── config.ts
+│   ├── main.tsx
+│   ├── types.ts
+│   └── vite-env.d.ts
+│
+├── tests/
+│   └── chat.test.mjs
+├── .env.example
+├── vite.config.example.ts
+└── README.md

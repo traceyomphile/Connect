@@ -1,0 +1,88 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #eef3ff;
+  background: #050a13;
+  font-synthesis: none;
+  --bg: #050a13;
+  --panel: #08111f;
+  --panel-2: #0b1626;
+  --panel-3: #0f1d31;
+  --line: #1a2b44;
+  --line-soft: rgba(122, 149, 192, 0.15);
+  --text: #eef3ff;
+  --muted: #7f91ab;
+  --blue: #426cf5;
+  --blue-light: #7491ff;
+  --green: #27d593;
+  --red: #ff4f64;
+
+  /* Welcome-screen animation timing */
+  --logo-typing-duration: 1.9s;
+  --logo-typing-delay: 0.2s;
+  --bubble-draw-duration: 1.2s;
+  --bubble-draw-delay: 2.25s;
+  --content-reveal-delay: 3.5s;
+  --auth-typing-duration: 1.4s;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  color: inherit;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue-light);
+  outline-offset: 2px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--blue-light);
+  font:
+    700 0.68rem/1 "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0.18em;
+}
+.icon-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.icon-button:hover {
+  color: var(--text);
+  background: var(--panel-3);
+  border-color: var(--line-soft);
+}
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

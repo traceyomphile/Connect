@@ -1,0 +1,135 @@
+@media (max-width: 800px) {
+  .auth-page {
+    flex-direction: column;
+  }
+  .welcome-panel,
+  .auth-panel {
+    width: 100%;
+  }
+  .welcome-panel {
+    height: 100%;
+  }
+  .auth-panel {
+    height: 0;
+    transform: translateY(60px);
+    border: 0;
+  }
+  .auth-page.is-ready .welcome-panel {
+    width: 100%;
+    height: 29%;
+  }
+  .auth-page.is-ready .auth-panel {
+    width: 100%;
+    height: 71%;
+    transform: none;
+  }
+  .auth-page.is-ready .hero {
+    transform: scale(0.85);
+  }
+  .hero {
+    padding: 1rem;
+  }
+  .welcome-mark {
+    width: min(92%, 600px, 78vh);
+  }
+  .auth-page.is-ready .welcome-mark {
+    width: min(46%, 260px, 25vh);
+  }
+  .welcome-logo {
+    font-size: clamp(2.7rem, 14.5cqw, 5rem);
+  }
+  .hero > p {
+    font-size: clamp(1rem, 5vw, 1.7rem);
+  }
+  .welcome-divider {
+    margin: 0.55rem auto;
+  }
+  .loading-dots {
+    margin-top: 0.7rem;
+  }
+  .loading-dots i {
+    width: 8px;
+    height: 8px;
+  }
+  .auth-card {
+    width: min(420px, 92%);
+    min-height: 0;
+    max-height: 95%;
+    padding: 1.25rem;
+  }
+  .auth-title {
+    font-size: 2.4rem;
+  }
+  .sidebar {
+    width: min(330px, 88vw);
+    position: fixed;
+    inset: 0 auto 0 0;
+    transform: translateX(-102%);
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .conversation {
+    width: 100%;
+  }
+  .conversation-header {
+    padding: 0 0.65rem;
+  }
+  .mobile-back {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    color: var(--muted);
+    background: none;
+  }
+  .conversation-header .avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .conversation-header .icon-button {
+    width: 36px;
+  }
+  .message-area {
+    padding: 1rem 0.75rem;
+  }
+  .bubble-wrap {
+    max-width: 84%;
+  }
+  .composer {
+    padding: 0.6rem;
+  }
+  .decorative {
+    display: none;
+  }
+  .mobile-menu {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    color: var(--muted);
+    background: var(--panel);
+  }
+  .empty-chat h1 {
+    font-size: 2rem;
+  }
+  .call-stage {
+    min-height: 100%;
+    border-radius: 20px;
+  }
+  .local-video {
+    width: 100px;
+    height: 140px;
+  }
+  .video .call-info {
+    bottom: 6.8rem;
+  }
+}

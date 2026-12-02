@@ -1,7 +1,5 @@
-export class ApiError extends Error {
-  status?: number;
-}
+export { ApiError } from '../api/http'
 
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError || error instanceof Error ? error.message : 'Something went wrong.'
+  return error instanceof Error ? error.message : 'Something went wrong.'
 }

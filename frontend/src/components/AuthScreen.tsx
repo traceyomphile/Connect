@@ -1,20 +1,14 @@
+import { useAuthForm } from '../hooks/useAuthForm'
 import { useEffect, useState } from 'react'
-import type { SubmitEvent } from 'react'
+
 import { Eye, EyeOff } from 'lucide-react'
-import { api } from '../api'
-import { errorMessage } from '../utils/errors'
+
 import type { AuthUser } from '../types'
 
 interface Props { onAuthenticated: (token: string, user: AuthUser) => void }
 
 export default function AuthScreen({ onAuthenticated }: Props) {
   const [ready, setReady] = useState(false)
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [busy, setBusy] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [notice, setNotice] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
-
   useEffect(() => { 
     const timer = window.setTimeout(() => {
       setReady(true)
@@ -23,32 +17,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
     return () => window.clearTimeout(timer) 
   }, [])
 
-  useEffect(() => {
-    if (!notice || notice.type === 'success') return
-    const id = window.setTimeout(() => setNotice(null), 2200)
-    return () => clearTimeout(id)
-  }, [notice])
-
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setNotice(null)
-    const data = new FormData(event.currentTarget)
-    const username = String(data.get('username') ?? '').trim()
-    const password = String(data.get('password') ?? '')
-    if (mode === 'signup' && password !== String(data.get('confirmPassword') ?? '')) {
-      setNotice({ type: 'error', text: 'Passwords do not match.' })
-      return
-    }
-    setBusy(true)
-    try {
-      const result = mode === 'login' ? await api.login(username, password) : await api.register(username, password)
-      setNotice({ type: 'success', text: mode === 'login' ? 'Welcome back.' : 'Account created.' })
-      window.setTimeout(() => onAuthenticated(result.access_token, result.user), 350)
-    } catch (error) {
-      setNotice({ type: 'error', text: errorMessage(error) })
-    } finally { setBusy(false) }
-  }
-
+  const { mode, setMode, busy, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, notice, setNotice, submit } = useAuthForm(onAuthenticated)
   return (
     <div className={`auth-page ${ready ? 'is-ready' : ''}`}>
       <section className="welcome-panel">
