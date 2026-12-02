@@ -55,7 +55,7 @@ export default function ManageGroupMembersModal({ group, currentUser, candidates
             <span><strong>{user.username}</strong><small>{user.online ? 'Online' : 'Offline'}</small></span>
             <button type="button" className="member-action add" disabled={Boolean(busyUser)} onClick={() => addMember(user)} aria-label={`Add ${user.username}`} title="Add member"><UserPlus size={17} /></button>
           </div>)}
-          {!available.length && <p className="empty-list">{query ? 'No matching users available.' : 'Everyone is already in this group.'}</p>}
+          {!available.length && <p className="empty-list">{query ? 'No matching users available.' : 'No additional connections are available to add.'}</p>}
         </div>
       </>}
 

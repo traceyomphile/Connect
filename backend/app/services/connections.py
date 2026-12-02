@@ -71,3 +71,15 @@ class ConnectionService:
         requester, status = await asyncio.to_thread(self._respond_to_request, username, body, user)
         await self.events.send(requester['id'], {'type': f'connection_{status}', 'data': {'username': user['username']}})
         return {'username': requester['username'], 'status': status}
+
+    def contacts(self, user: dict):
+        with self.transactions() as uow:
+            rows = uow.connections.contacts(user['id'])
+
+        return [
+            {
+                **row,
+                'online': self.presence.is_online(row['id'])
+            }
+            for row in rows
+        ]

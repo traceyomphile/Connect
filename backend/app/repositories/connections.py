@@ -53,3 +53,25 @@ class ConnectionsRepository:
                WHERE user_one_id=? AND user_two_id=? AND requested_by_id=? AND status='pending'""", (first_id, second_id, requester_id,))
         row = cursor.fetchone()
         return dict(row) if row is not None else None
+
+    
+    def contacts(self, user_id: int) -> list[dict]:
+        cursor = self._connection.execute("""
+            SELECT
+                u.id,
+                u.username,
+                u.profile_media_id,
+                u.last_seen,
+                'connected' AS connection_status
+            FROM connections c
+            JOIN users u ON (
+                (c.user_one_id = ? AND u.id = c.user_two_id)
+                OR
+                (c.user_two_id = ? AND u.id = c.user_one_id)
+            )
+            WHERE c.status = 'accepted'
+            AND u.id != ?
+            ORDER BY u.username
+        """, (user_id, user_id, user_id))
+
+        return [dict(row) for row in cursor.fetchall()]

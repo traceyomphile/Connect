@@ -33,3 +33,10 @@ async def respond_to_connection_request(
     service: ConnectionService = Depends(get_connections_service),
 ):
     return await service.respond_to_connection_request(username, body, user)
+
+@router.get('/contacts')
+def contacts(
+    user=Depends(get_current_user),
+    service: ConnectionService = Depends(get_connections_service),
+):
+    return service.contacts(user)

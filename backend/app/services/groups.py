@@ -6,8 +6,13 @@ from ..errors import AppError
 from ..models import GroupCreate, GroupMessageCreate, GroupUpdate
 from ..ports import EventPublisher, TransactionFactory
 from ..utils.datetime import utc_now
-from .policies import message_dict, require_group_admin, require_group_member, validate_message
-
+from .policies import (
+    message_dict,
+    require_group_admin,
+    require_group_member,
+    require_direct_connection,
+    validate_message
+)
 
 class GroupService:
     def __init__(self, transactions: TransactionFactory, events: EventPublisher):
@@ -21,21 +26,65 @@ class GroupService:
 
     def create_group(self, body: GroupCreate, user: dict):
         name = body.name.strip()
+
         if len(name) < 3:
-            raise AppError(422, "Group name must contain at least 3 characters")
+            raise AppError(
+                422,
+                "Group name must contain at least 3 characters"
+            )
+
         with self.transactions(write=True) as uow:
+
             if uow.groups.name_exists(name):
-                raise AppError(status_code=409, detail='Group name already exists')
+                raise AppError(
+                    status_code=409,
+                    detail='Group name already exists'
+                )
+
             member_ids = {user['id']}
+
             for username in body.members:
                 member = uow.users.by_username(username)
+
                 if member is None:
-                    raise AppError(status_code=404, detail=f"User '{username}' not found")
+                    raise AppError(
+                        status_code=404,
+                        detail=f"User '{username}' not found"
+                    )
+
+                if member['id'] != user['id']:
+                    require_direct_connection(
+                        uow,
+                        user['id'],
+                        member['id']
+                    )
+
                 member_ids.add(member['id'])
-            cursor = uow.groups.create(name, user['id'], utc_now())
+
+            cursor = uow.groups.create(
+                name,
+                user['id'],
+                utc_now()
+            )
+
             group_id = cursor.lastrowid
-            uow.groups.add_initial_members([(group_id, member_id, utc_now(), 'admin' if member_id == user['id'] else 'member') for member_id in member_ids])
-        return {'id': group_id, 'name': name, 'creator_id': user['id'], 'members': len(member_ids)}
+
+            uow.groups.add_initial_members([
+                (
+                    group_id,
+                    member_id,
+                    utc_now(),
+                    'admin' if member_id == user['id'] else 'member'
+                )
+                for member_id in member_ids
+            ])
+
+        return {
+            'id': group_id,
+            'name': name,
+            'creator_id': user['id'],
+            'members': len(member_ids)
+        }
 
     def _update_group(self, group_id: int, body: GroupUpdate, user: dict):
         fields = body.model_fields_set

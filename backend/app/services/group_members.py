@@ -6,8 +6,12 @@ from ..errors import AppError
 from ..models import AdminUpdate, MemberCreate
 from ..ports import EventPublisher, PresenceReader, TransactionFactory
 from ..utils.datetime import utc_now
-from .policies import message_dict, require_group_admin, require_group_member
-
+from .policies import (
+    message_dict,
+    require_group_admin,
+    require_group_member,
+    require_direct_connection
+)
 
 class GroupMembershipService:
     def __init__(
@@ -34,6 +38,12 @@ class GroupMembershipService:
                 raise AppError(status_code=404, detail='User not found')
             existing = uow.groups.membership_status(group_id, member['id'])
             added = existing is None or not existing['is_active']
+            if added:
+                require_direct_connection(
+                    uow,
+                    user['id'],
+                    member['id']
+                )
             if existing is None:
                 uow.groups.add_member(group_id, member['id'], utc_now())
             elif not existing['is_active']:

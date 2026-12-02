@@ -15,13 +15,14 @@ export function useContacts(token: string, setToast: (text: string) => void) {
   const [search, setSearch] = useState('')
   const [connectionBusy, setConnectionBusy] = useState('')
   const contactsVersion = useRef(0)
+  const invalidateContacts = useCallback(() => { ++contactsVersion.current }, [])
   const loadContacts = useCallback(async () => {
     const version = ++contactsVersion.current
     try {
       const [people, rooms, candidates, requests] = await Promise.all([
         connectionsApi.conversations(token),
         groupsApi.groups(token),
-        usersApi.users(token),
+        connectionsApi.contacts(token),
         connectionsApi.connectionRequests(token),
       ])
       if (version !== contactsVersion.current) return
@@ -36,11 +37,11 @@ export function useContacts(token: string, setToast: (text: string) => void) {
     const timeout = window.setTimeout(() => { void loadContacts() }, 0)
     const interval = window.setInterval(loadContacts, 30_000)
     return () => {
-      ++contactsVersion.current
+      invalidateContacts()
       window.clearTimeout(timeout)
       window.clearInterval(interval)
     }
-  }, [loadContacts])
+  }, [loadContacts, invalidateContacts])
 
   useEffect(() => {
     const query = search.trim()

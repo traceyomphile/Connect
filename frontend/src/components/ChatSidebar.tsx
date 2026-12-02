@@ -38,9 +38,9 @@ export default function ChatSidebar({ token, currentUser, socketOnline, onLogout
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            W<span>3</span>
+            💬<span>•••</span>
           </button>
-          <div><strong>W3SHUŌ</strong><small><i className={socketOnline ? 'online' : ''} />{socketOnline ? 'Connected' : 'Reconnecting…'}</small></div>
+          <div><strong>C0NNECT</strong><small><i className={socketOnline ? 'online' : ''} />{socketOnline ? 'Connected' : 'Reconnecting…'}</small></div>
           <button className="icon-button" onClick={onLogout} title="Log out"><LogOut size={18} /></button>
         </header>
         <div className="search-box"><Search size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by username" /></div>

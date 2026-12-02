@@ -11,4 +11,6 @@ export const connectionsApi = {
   respondToConnectionRequest: (token: string, username: string, action: 'accept' | 'reject') => request<{ username: string; status: 'accepted' | 'rejected' }>(`/api/connections/requests/${encodeURIComponent(username)}`, {
     method: 'PATCH', body: JSON.stringify({ action }),
   }, token),
+  contacts: (token: string) =>
+    request<User[]>('/api/connections/contacts', {}, token),
 }
