@@ -69,7 +69,11 @@ export default function ChatApp({ token, currentUser, onLogout, onSessionUpdated
         {!selected ? <EmptyChat onOpenSidebar={() => setShowMobileSidebar(true)} /> : <>
           <ConversationHeader token={token} selected={selected} setShowMobileSidebar={setShowMobileSidebar} setManageGroup={setManageGroup} startCall={calls.startCall} />
           <MessageList token={token} currentUser={currentUser} selected={selected} messages={conversation.messages} loadingChat={conversation.loadingChat} setToast={setToast} />
-          <MessageComposer selected={selected} {...composer} />
+          <MessageComposer
+            key={`${selected.kind}:${selected.id}`}
+            selected={selected}
+            {...composer}
+          />
         </>}
       </section>
       {showGroupModal && <CreateGroupModal users={groupCandidates} token={token} onClose={() => setShowGroupModal(false)} onCreated={() => { setShowGroupModal(false); void loadContacts() }} onError={setToast} />}

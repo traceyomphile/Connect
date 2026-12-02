@@ -1,0 +1,123 @@
+
+/* ========================================
+   Message composer emoji picker
+   ======================================== */
+
+.composer-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+
+/* Emoji picker positioning */
+
+.composer-emoji-popover {
+  position: absolute;
+
+  bottom: calc(100% + 8px);
+  right: max(1rem, calc((100% - 920px) / 2));
+
+  width: min(330px, calc(100% - 2rem));
+  height: min(390px, 55dvh);
+
+  z-index: 5;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.35);
+
+  animation: emoji-picker-enter 0.15s ease-out;
+}
+
+
+/* Match the C0NNECT colour scheme */
+
+.composer-emoji-popover .EmojiPickerReact {
+  --epr-bg-color: #0c1828;
+  --epr-category-label-bg-color: #0c1828;
+
+  --epr-text-color: var(--text);
+  --epr-picker-border-color: #29405f;
+
+  --epr-search-input-bg-color: #08111e;
+
+  --epr-hover-bg-color: #1b2c48;
+  --epr-focus-bg-color: #1b2c48;
+
+  --epr-highlight-color: var(--blue-light);
+  --epr-category-icon-active-color: var(--blue-light);
+
+  --epr-emoji-size: 24px;
+
+  font-family: inherit;
+  border-radius: 16px;
+}
+
+
+/* Active emoji button */
+
+.emoji-button {
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.emoji-button.active {
+  color: var(--blue-light);
+
+  background: rgba(66, 108, 245, 0.14);
+
+  border-color: rgba(116, 145, 255, 0.25);
+}
+
+
+/* Opening animation */
+
+@keyframes emoji-picker-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 800px) {
+  .composer-emoji-popover {
+    right: 0.6rem;
+
+    width: min(330px, calc(100% - 1.2rem));
+    height: min(360px, 50dvh);
+  }
+}
+
+@media (max-width: 480px) {
+  .emoji-button {
+    width: 32px;
+    height: 36px;
+  }
+
+  .composer-emoji-popover .EmojiPickerReact {
+    --epr-emoji-size: 22px;
+  }
+}
+
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-emoji-popover {
+    animation: none;
+  }
+
+  .emoji-button {
+    transition: none;
+  }
+}
