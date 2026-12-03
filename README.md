@@ -10,6 +10,10 @@ The project is designed around separation of concerns, SOLID principles and prac
 
 
 
+https://github.com/user-attachments/assets/5e46b9bd-be85-4cfc-aa65-c31261db00a5
+
+
+
 ## Features
 
 | Area | Functionality |
